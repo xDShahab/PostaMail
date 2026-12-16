@@ -1,5 +1,5 @@
 {
-  "name": "email-manager",
+  "name": "postamail",
   "version": "0.1.0",
   "private": true,
   "description": "Self-hosted open source mail workspace with JSON-only storage",

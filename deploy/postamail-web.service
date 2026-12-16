@@ -1,0 +1,27 @@
+[Unit]
+Description=PostaMail web workspace
+After=network.target
+
+[Service]
+Type=simple
+User=postamail
+Group=postamail
+WorkingDirectory=/opt/postamail
+EnvironmentFile=/etc/postamail/postamail.env
+Environment=NODE_ENV=production
+Environment=NODE_OPTIONS=--max-old-space-size=512
+ExecStart=/usr/bin/node /opt/postamail/node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3220
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/postamail /opt/postamail/.next/cache
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

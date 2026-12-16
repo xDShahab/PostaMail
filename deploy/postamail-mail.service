@@ -1,0 +1,27 @@
+[Unit]
+Description=PostaMail JSON SMTP service and queue worker
+After=network.target
+
+[Service]
+Type=simple
+User=postamail
+Group=postamail
+WorkingDirectory=/opt/postamail
+EnvironmentFile=/etc/postamail/postamail.env
+Environment=NODE_ENV=production
+Environment=NODE_OPTIONS=--max-old-space-size=256
+ExecStart=/usr/bin/node --import tsx /opt/postamail/src/mail/service.ts
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/postamail
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

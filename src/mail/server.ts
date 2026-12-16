@@ -10,7 +10,7 @@ function smtpError(message: string, responseCode = 550) { return Object.assign(n
 export function createMailServer(options: Options) {
   const connections = new Map<string, { count: number; until: number }>();
   return new SMTPServer({
-    name: process.env.MAIL_HOSTNAME || "localhost", banner: "Posta JSON mail service", size: 10 * 1024 * 1024,
+    name: process.env.MAIL_HOSTNAME || "localhost", banner: "PostaMail JSON mail service", size: 10 * 1024 * 1024,
     authOptional: !options.submission, disabledCommands: options.submission ? [] : ["AUTH"],
     allowInsecureAuth: !!options.allowInsecureLocal, hideSTARTTLS: !options.tls, ...(options.tls || {}),
     onConnect(session, cb) {

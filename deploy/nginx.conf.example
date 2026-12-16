@@ -1,0 +1,27 @@
+# Replace SERVER_IP and certificate paths. Use a valid IP certificate or a domain certificate.
+# This virtual host can coexist with other domain-based sites.
+server {
+    listen 80;
+    server_name SERVER_IP;
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/lib/postamail-acme-web;
+        default_type text/plain;
+    }
+    location / { return 301 https://$host$request_uri; }
+}
+server {
+    listen 443 ssl;
+    server_name SERVER_IP;
+    ssl_certificate /etc/postamail/acme/live/postamail-ip/fullchain.pem;
+    ssl_certificate_key /etc/postamail/acme/live/postamail-ip/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    client_max_body_size 1m;
+    location / {
+        proxy_pass http://127.0.0.1:3220;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_http_version 1.1;
+    }
+}

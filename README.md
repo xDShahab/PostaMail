@@ -1,4 +1,4 @@
-# Posta / پُستا
+# PostaMail
 
 An open-source, self-hosted mail workspace built with Next.js, React and TypeScript. **All durable application and mail data is stored in JSON**: domains, mailbox password hashes, sessions, API keys, messages, base64 attachments, delivery jobs and audit events. There is no SQL database, Redis, Stalwart, Postfix or hosted control plane.
 
