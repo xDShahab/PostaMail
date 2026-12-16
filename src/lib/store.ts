@@ -9,7 +9,7 @@ function empty(): Database { return { version: 1, sessions: [], domains: [], mai
 export async function transaction<T>(fn: (db: Database) => T | Promise<T>): Promise<T> {
   const dir = dataPath();
   await mkdir(dir, { recursive: true, mode: 0o700 });
-  const release = await lockfile.lock(dir, { realpath: false, retries: { retries: 100, minTimeout: 20, maxTimeout: 100 }, stale: 30000 });
+  const release = await lockfile.lock(dir, { lockfilePath: path.join(dir, "database.lock"), realpath: false, retries: { retries: 100, minTimeout: 20, maxTimeout: 100 }, stale: 30000 });
   let temporary: string | undefined;
   try {
     let db: Database;
