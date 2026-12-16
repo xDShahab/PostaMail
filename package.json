@@ -10,7 +10,7 @@
     "mail": "tsx src/mail/service.ts",
     "setup": "tsx scripts/setup.ts",
     "test": "tsx --test tests/*.test.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test:e2e": "playwright test"
   },
   "keywords": [],
