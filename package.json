@@ -1,0 +1,45 @@
+{
+  "name": "email-manager",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Self-hosted open source mail workspace with JSON-only storage",
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1",
+    "mail": "tsx src/mail/service.ts",
+    "setup": "tsx scripts/setup.ts",
+    "test": "tsx --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "dependencies": {
+    "@fontsource/vazirmatn": "^5.3.1",
+    "dotenv": "^18.0.10",
+    "lucide-react": "^1.93.0",
+    "mailparser": "^3.15.5",
+    "next": "^16.5.2",
+    "nodemailer": "^10.6.7",
+    "proper-lockfile": "^4.1.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "smtp-server": "^3.22.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/mailparser": "^3.9.0",
+    "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
+    "@types/proper-lockfile": "^4.1.4",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/smtp-server": "^3.5.13",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,13 @@
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { spawn } from "node:child_process";
+import { transaction } from "../src/lib/store";
+import { hashPassword } from "../src/lib/security";
+process.env.DATA_DIR = await mkdtemp(path.join(tmpdir(), "posta-browser-"));
+process.env.APP_URL = "http://127.0.0.1:3100";
+await transaction(db => { db.admin = { email: "admin@example.test", passwordHash: hashPassword("Browser-Test-12345") }; });
+const web = spawn(process.execPath, ["node_modules/next/dist/bin/next", "dev", "--hostname", "127.0.0.1", "--port", "3100"], { stdio: "inherit", env: { ...process.env, NEXT_DIST_DIR: ".next-test" } });
+const mail = spawn(process.execPath, ["--import", "tsx", "src/mail/service.ts"], { stdio: "inherit", env: { ...process.env, SMTP_INBOUND_PORT: "32525", SMTP_SUBMISSION_PORT: "32587", SMTP_BIND: "127.0.0.1" } });
+for (const signal of ["SIGTERM", "SIGINT"] as const) process.on(signal, () => { web.kill(); mail.kill(); });
+web.on("exit", code => { mail.kill(); process.exit(code || 0); });

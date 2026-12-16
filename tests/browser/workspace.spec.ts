@@ -1,0 +1,31 @@
+import { test, expect } from "@playwright/test";
+import nodemailer from "nodemailer";
+import { mkdir } from "node:fs/promises";
+test("real workspace journey, SMTP, API isolation and responsive layouts", async ({ page, request }) => {
+  const errors: string[] = []; page.on("pageerror",e=>errors.push(e.message));
+  await page.goto("/"); await page.getByLabel("ایمیل مدیر",{exact:true}).fill("admin@example.test"); await page.getByLabel("رمز عبور",{exact:true}).fill("Browser-Test-12345"); await page.getByRole("button",{name:"ورود به پنل"}).click();
+  await expect(page.getByRole("heading",{name:"یک خانه برای همه ایمیل‌ها"})).toBeVisible();
+  await page.getByRole("button",{name:"افزودن اولین دامنه"}).click(); await page.getByLabel("دامنه",{exact:true}).fill("workspace.test"); await page.getByRole("dialog").getByRole("button",{name:"افزودن دامنه",exact:true}).click(); await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("button",{name:"حساب‌های ایمیل",exact:true}).click(); await page.getByRole("button",{name:"ساخت حساب",exact:true}).click();
+  await page.getByLabel("بخش اول آدرس").fill("hello"); await page.getByLabel("نام نمایشی").fill("صندوق آزمایشی"); await page.getByLabel("رمز اختصاصی صندوق").fill("Mailbox-Test-12345"); await page.getByRole("dialog").getByRole("button",{name:"ساخت حساب",exact:true}).click();
+  await expect(page.getByText("hello@workspace.test",{exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"صندوق ورودی",exact:true}).click();
+  await page.getByRole("button",{name:"نوشتن ایمیل",exact:true}).click(); await page.getByLabel("گیرنده",{exact:true}).fill("hello@workspace.test"); await page.getByLabel("موضوع",{exact:true}).fill("آزمایش واقعی از پنل"); await page.getByLabel("متن پیام",{exact:true}).fill("این پیام از پنل وارد صف JSON شد و با worker به صندوق رسید."); await page.getByRole("button",{name:"ثبت در صف ارسال",exact:true}).click();
+  await page.getByRole("button",{name:"صندوق ورودی",exact:true}).click(); await expect(page.getByRole("heading",{name:"آزمایش واقعی از پنل",exact:true})).toBeVisible({timeout:25000}); await page.getByRole("heading",{name:"آزمایش واقعی از پنل",exact:true}).click(); await expect(page.locator(".mail-text")).toContainText("با worker");
+  await nodemailer.createTransport({host:"127.0.0.1",port:32525,ignoreTLS:true}).sendMail({from:"sender@outside.test",to:"hello@workspace.test",subject:"Browser SMTP verification",text:"Received through the SMTP listener",attachments:[{filename:"proof.txt",content:"JSON attachment"}]});
+  await page.getByRole("button",{name:"تازه‌سازی",exact:true}).click(); await page.getByRole("heading",{name:"Browser SMTP verification",exact:true}).click(); await expect(page.getByRole("button",{name:/proof.txt/})).toBeVisible();
+  await mkdir("artifacts",{recursive:true}); await page.screenshot({path:"artifacts/inbox-desktop.png",fullPage:true});
+  await page.getByRole("button",{name:"کلیدهای API",exact:true}).click(); await page.getByRole("button",{name:"ساخت کلید API",exact:true}).first().click(); await page.getByLabel("نام برنامه").fill("Browser integration"); await page.getByRole("dialog").getByRole("button",{name:"ساخت کلید",exact:true}).click();
+  const key=await page.locator(".secret-token").innerText(); expect(key).toMatch(/^jm_/); await page.getByRole("dialog").getByRole("button",{name:"بستن",exact:true}).click();
+  const headers={Authorization:`Bearer ${key}`,"Idempotency-Key":"browser-test"}; const payload={from:"hello@workspace.test",to:["hello@workspace.test"],subject:"API integration",text:"API delivered",expiresInMinutes:5};
+  const response=await request.post("/api/v1/messages",{headers,data:payload}); expect(response.status()).toBe(202); const job=await response.json();
+  const repeat=await request.post("/api/v1/messages",{headers,data:payload}); expect((await repeat.json()).id).toBe(job.id);
+  const forbidden=await request.post("/api/v1/messages",{headers,data:{...payload,from:"hello@another.test"}});expect(forbidden.status()).toBe(403);
+  await expect.poll(async()=>{const r=await request.get(`/api/v1/messages?id=${job.id}`,{headers});return(await r.json()).status;}).toBe("accepted");
+  const noAuth=await request.get("/api/state");expect(noAuth.status()).toBe(401);
+  const csrf=await request.post("/api/domains",{headers:{Origin:"https://foreign.test"},data:{name:"bad.test"}});expect(csrf.status()).toBe(403);
+  await page.getByRole("button",{name:"نمای کلی",exact:true}).click(); await page.screenshot({path:"artifacts/overview-desktop.png",fullPage:true});
+  for(const width of [1440,1024,768,390,360]) {await page.setViewportSize({width,height:900});await expect(page.getByRole("heading",{name:"یک خانه برای همه ایمیل‌ها"})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth),`overflow at ${width}`).toBe(false);}
+  await page.screenshot({path:"artifacts/overview-mobile.png",fullPage:true}); await page.getByRole("button",{name:"باز کردن منو"}).click();await page.getByRole("button",{name:"صندوق ورودی",exact:true}).click(); await page.getByRole("heading",{name:"Browser SMTP verification",exact:true}).click(); await expect(page.locator(".mail-text")).toContainText("SMTP listener");expect(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth)).toBe(false);await page.screenshot({path:"artifacts/inbox-mobile.png",fullPage:true});
+  expect(errors).toEqual([]);
+});
