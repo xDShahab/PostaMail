@@ -7,10 +7,14 @@ const tls = process.env.SMTP_TLS_KEY && process.env.SMTP_TLS_CERT ? { key: await
 if (host !== "127.0.0.1" && host !== "::1" && !tls) throw new Error("Public SMTP binding requires SMTP_TLS_KEY and SMTP_TLS_CERT");
 const inbound = createMailServer({ submission: false, tls });
 const submission = createMailServer({ submission: true, tls, allowInsecureLocal: !tls && (host === "127.0.0.1" || host === "::1") });
+const implicit = process.env.SMTP_IMPLICIT_PORT && tls ? createMailServer({ submission: true, tls, secure: true }) : undefined;
 inbound.on("error", error => { console.error("Inbound SMTP:", error.message); process.exitCode = 1; });
 submission.on("error", error => { console.error("Submission SMTP:", error.message); process.exitCode = 1; });
+implicit?.on("error", error => { console.error("Implicit TLS SMTP:", error.message); process.exitCode = 1; });
 inbound.listen(Number(process.env.SMTP_INBOUND_PORT || 2525), host, () => console.log(`Inbound SMTP listening on ${host}:${process.env.SMTP_INBOUND_PORT || 2525}`));
 submission.listen(Number(process.env.SMTP_SUBMISSION_PORT || 2587), host, () => console.log(`Submission SMTP listening on ${host}:${process.env.SMTP_SUBMISSION_PORT || 2587}`));
+implicit?.listen(Number(process.env.SMTP_IMPLICIT_PORT), host, () => console.log(`TLS submission listening on ${host}:${process.env.SMTP_IMPLICIT_PORT}`));
+process.on("SIGHUP", () => { void (async () => { if (!process.env.SMTP_TLS_KEY || !process.env.SMTP_TLS_CERT) return; const context = { key: await readFile(process.env.SMTP_TLS_KEY), cert: await readFile(process.env.SMTP_TLS_CERT) }; for (const server of [inbound, submission, implicit]) server?.updateSecureContext(context); console.log("SMTP TLS certificate reloaded"); })().catch(error => console.error("TLS reload failed:", error.message)); });
 let stopping = false;
-for (const signal of ["SIGTERM", "SIGINT"] as const) process.on(signal, () => { stopping = true; inbound.close(); submission.close(); });
+for (const signal of ["SIGTERM", "SIGINT"] as const) process.on(signal, () => { stopping = true; inbound.close(); submission.close(); implicit?.close(); });
 while (!stopping) { try { await processOne(); } catch (error) { console.error("Queue worker:", error instanceof Error ? error.message : "Failed"); } await new Promise(resolve => setTimeout(resolve, 1500)); }

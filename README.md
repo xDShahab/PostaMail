@@ -2,7 +2,7 @@
 
 An open-source, self-hosted mail workspace built with Next.js, React and TypeScript. **All durable application and mail data is stored in JSON**: domains, mailbox password hashes, sessions, API keys, messages, base64 attachments, delivery jobs and audit events. There is no SQL database, Redis, Stalwart, Postfix or hosted control plane.
 
-> **Development preview, not a production-ready public mail server.** Local SMTP, webmail and API delivery work and are covered by protocol and browser tests. Internet deliverability, spam filtering and operational hardening require additional work before exposing this service publicly. See [SECURITY.md](SECURITY.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+> **Development preview, not a production-ready public mail server.** Local SMTP, webmail and API delivery work and are covered by protocol and browser tests. Advanced spam filtering and further operational hardening remain in progress. Internet delivery also depends on the hosting network, PTR and sender reputation. See [SECURITY.md](SECURITY.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Run locally
 
@@ -50,7 +50,7 @@ The admin webmail currently manages all mailboxes. Separate end-user webmail log
 - Local domain delivery; optional configured SMTP relay or explicitly enabled direct IPv4 MX delivery.
 - Administrator sessions, scrypt password hashes, origin validation and bounded audit history.
 
-HTML is stored in JSON but the UI displays plain text only. Remote images and email scripts are never rendered by the preview UI. Outgoing messages are plain text; composing attachments and templates is not implemented yet.
+HTML-only messages render in a sanitized, sandboxed iframe with a restrictive Content Security Policy. Scripts, forms, embedded frames and CSS network URLs are removed. Remote images are blocked until the reader explicitly enables them. CID raster attachments are supported for newly received messages. SMTP submission preserves HTML and attachments; the sending API supports optional HTML alongside plain text. Attachment composition in the web UI and templates are not implemented yet.
 
 ## Sending API
 
@@ -105,3 +105,7 @@ Browser tests launch an isolated application, SMTP service and temporary JSON da
 ## License and contributions
 
 AGPL-3.0-only. See [LICENSE](LICENSE), [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Third-party dependencies retain their own licenses. There are no mandatory cloud subscriptions or outbound telemetry. The optional relay is controlled by the instance owner.
+
+## Public SMTP
+
+Public receiving uses port 25 with STARTTLS. Authenticated submission uses 587 with required STARTTLS before AUTH; set SMTP_IMPLICIT_PORT=465 for implicit TLS. MAIL_VERIFY_INBOUND=true evaluates SPF, DKIM and DMARC against the actual peer IP and original MIME. A DMARC reject failure is rejected before committing; quarantine failures go to Spam. This is sender authentication, not a complete spam filter. SIGHUP reloads renewed certificates without interrupting the worker. See deploy/postamail-cert-deploy.sh. MAIL_DNS_SERVERS optionally sets bounded recursive DNS resolution. Permanent SMTP 5xx recipient failures are terminal; accepted recipients are retained and are not resent.

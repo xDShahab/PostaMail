@@ -4,9 +4,10 @@ import { z } from "zod";
 import { transaction, audit } from "@/lib/store";
 import { AppError, assert, digest, guardOrigin, hashPassword, secret, verifyPassword } from "@/lib/security";
 import { domainName, mailInput, password } from "@/lib/validation";
-import { checkDns, records } from "@/lib/dns";
+import { checkDns, records, connectionSettings, serverDiagnostics } from "@/lib/dns";
 import { enqueue, usedBytes } from "@/lib/mail";
 import type { Database } from "@/lib/types";
+import { emailDocument } from "@/lib/email-html";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 function admin(request: NextRequest, db: Database) { const token = request.cookies.get("mail_session")?.value; assert(token && db.sessions.some(s => s.hash === digest(token) && Date.parse(s.expiresAt) > Date.now()), 401, "ابتدا وارد حساب مدیر شوید."); }
@@ -41,10 +42,15 @@ async function handle(request: NextRequest) {
       }); return NextResponse.json(result, { status: data ? 202 : 200 });
     }
     if (request.method === "POST") guardOrigin(request);
+    if (route === "messages/body" && request.method === "GET") {
+      const message = await transaction(db => { admin(request, db); const msg = db.messages.find(m => m.id === request.nextUrl.searchParams.get("id")); assert(msg, 404, "پیام پیدا نشد."); return msg; });
+      return NextResponse.json({ html: emailDocument(message.html || "", message.attachments, request.nextUrl.searchParams.get("remote") === "true") }, { headers: { "Cache-Control": "no-store" } });
+    }
     if (route === "state" && request.method === "GET") return NextResponse.json(await transaction(db => {
-      admin(request, db); return { admin: db.admin?.email, domains: db.domains.map(({ privateKey, ...d }) => ({ ...d, records: records({ ...d, privateKey }) })), mailboxes: db.mailboxes.map(({ passwordHash: _, ...m }) => ({ ...m, usedBytes: usedBytes(db, m.id) })), messages: db.messages.map(({ html: _, ...m }) => m), jobs: db.jobs.map(({ attachments: _, ...j }) => j), apiKeys: db.apiKeys.map(({ hash: _, ...k }) => k), audit: db.audit.slice(0, 30), hostname: process.env.MAIL_HOSTNAME || "localhost", transport: process.env.SMTP_RELAY_HOST ? "relay" : process.env.MAIL_ALLOW_DIRECT === "true" ? "direct" : "local-only" };
+      admin(request, db); return { admin: db.admin?.email, domains: db.domains.map(({ privateKey, ...d }) => ({ ...d, records: records({ ...d, privateKey }) })), mailboxes: db.mailboxes.map(({ passwordHash: _, ...m }) => ({ ...m, usedBytes: usedBytes(db, m.id) })), messages: db.messages.map(({ html, ...m }) => ({ ...m, hasHtml: !!html })), jobs: db.jobs.map(({ attachments: _, ...j }) => j), apiKeys: db.apiKeys.map(({ hash: _, ...k }) => k), audit: db.audit.slice(0, 30), hostname: process.env.MAIL_HOSTNAME || "localhost", connection: connectionSettings(), transport: process.env.SMTP_RELAY_HOST ? "relay" : process.env.MAIL_ALLOW_DIRECT === "true" ? "direct" : "local-only" };
     }));
     assert(request.method === "POST", 404, "مسیر پیدا نشد."); const input = await body(request);
+    if (route === "server/check") { await transaction(db => admin(request, db)); return NextResponse.json(await serverDiagnostics()); }
     if (route === "dns/check") {
       const domain = await transaction(db => { admin(request, db); const d = db.domains.find(d => d.id === input.id); assert(d, 404, "دامنه پیدا نشد."); return d; });
       const result = await checkDns(domain); await transaction(db => { admin(request, db); const d = db.domains.find(d => d.id === domain.id); if (d) d.dns = result; }); return NextResponse.json(result);
@@ -64,7 +70,7 @@ async function handle(request: NextRequest) {
       }
       if (route === "mailboxes/update") { const value = z.object({ id: z.string().uuid(), enabled: z.boolean().optional(), password: password.optional() }).parse(input); const box = db.mailboxes.find(b => b.id === value.id); assert(box, 404, "صندوق پیدا نشد."); if (value.enabled !== undefined) box.enabled = value.enabled; if (value.password) box.passwordHash = hashPassword(value.password); audit(db, "mailbox.updated", box.address); return { ok: true }; }
       if (route === "messages/send") { const value = mailInput.parse(input); const job = enqueue(db, value); return { id: job.id, status: job.status }; }
-      if (route === "messages/update") { const value = z.object({ id: z.string().uuid(), read: z.boolean().optional(), folder: z.enum(["inbox", "sent", "trash", "drafts"]).optional() }).parse(input); const msg = db.messages.find(m => m.id === value.id); assert(msg, 404, "پیام پیدا نشد."); if (value.read !== undefined) msg.read = value.read; if (value.folder) msg.folder = value.folder; return { ok: true }; }
+      if (route === "messages/update") { const value = z.object({ id: z.string().uuid(), read: z.boolean().optional(), folder: z.enum(["inbox", "sent", "trash", "drafts", "spam"]).optional() }).parse(input); const msg = db.messages.find(m => m.id === value.id); assert(msg, 404, "پیام پیدا نشد."); if (value.read !== undefined) msg.read = value.read; if (value.folder) msg.folder = value.folder; return { ok: true }; }
       if (route === "keys") { const value = z.object({ name: z.string().min(1).max(80), domainId: z.string().uuid() }).parse(input); assert(db.domains.some(d => d.id === value.domainId), 404, "دامنه پیدا نشد."); const token = `jm_${secret()}`; db.apiKeys.push({ id: randomUUID(), ...value, hash: digest(token), prefix: token.slice(0, 10), createdAt: new Date().toISOString() }); audit(db, "key.created", value.name); return { token }; }
       if (route === "keys/revoke") { db.apiKeys = db.apiKeys.filter(k => k.id !== input.id); audit(db, "key.revoked", "API key revoked"); return { ok: true }; }
       throw new AppError(404, "مسیر پیدا نشد.");

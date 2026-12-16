@@ -1,6 +1,6 @@
 {
   "name": "postamail",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Self-hosted open source mail workspace with JSON-only storage",
   "scripts": {
@@ -21,12 +21,14 @@
     "@fontsource/vazirmatn": "^5.3.1",
     "dotenv": "^18.0.10",
     "lucide-react": "^1.93.0",
+    "mailauth": "^8.2.1",
     "mailparser": "^3.15.5",
     "next": "^16.5.2",
     "nodemailer": "^10.6.7",
     "proper-lockfile": "^4.1.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "sanitize-html": "^2.19.0",
     "smtp-server": "^3.22.0",
     "zod": "^4.6.7"
   },
@@ -38,6 +40,7 @@
     "@types/proper-lockfile": "^4.1.4",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/sanitize-html": "^2.16.2",
     "@types/smtp-server": "^3.5.13",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2"
