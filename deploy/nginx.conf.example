@@ -1,5 +1,7 @@
 # Replace SERVER_IP and certificate paths. Use a valid IP certificate or a domain certificate.
 # This virtual host can coexist with other domain-based sites.
+# An IP URL sends no DNS SNI. It must receive this certificate from the default
+# TLS listener. If another explicit default_server exists, review that setup first.
 server {
     listen 80;
     server_name SERVER_IP;
@@ -10,7 +12,7 @@ server {
     location / { return 301 https://$host$request_uri; }
 }
 server {
-    listen 443 ssl;
+    listen 443 ssl default_server;
     server_name SERVER_IP;
     ssl_certificate /etc/postamail/acme/live/postamail-ip/fullchain.pem;
     ssl_certificate_key /etc/postamail/acme/live/postamail-ip/privkey.pem;
