@@ -16,7 +16,8 @@ export function isPublicIp(ip: string) {
 export async function deliverExternal(job: Job, recipient: string) {
   const domain = await transaction(db => db.domains.find(d => d.name === job.from.split("@")[1]));
   if (!domain) throw new DeliveryError("Sender domain no longer exists", true);
-  const message = { from: job.from, to: recipient, subject: job.subject, text: job.text, html: job.html, messageId: `<${job.id}@${domain.name}>`, date: new Date(job.createdAt), attachments: job.attachments.map(a => ({ filename: a.filename, contentType: a.contentType, content: Buffer.from(a.content, "base64") })), dkim: { domainName: domain.name, keySelector: domain.selector, privateKey: domain.privateKey } };
+  const sender = await transaction(db => db.mailboxes.find(b => b.id === job.mailboxId && b.address === job.from));
+  const message = { from: sender?.name ? { address: job.from, name: sender.name } : job.from, to: recipient, subject: job.subject, text: job.text, html: job.html, messageId: `<${job.id}@${domain.name}>`, date: new Date(job.createdAt), attachments: job.attachments.map(a => ({ filename: a.filename, contentType: a.contentType, content: Buffer.from(a.content, "base64") })), dkim: { domainName: domain.name, keySelector: domain.selector, privateKey: domain.privateKey } };
   const relay = process.env.SMTP_RELAY_HOST;
   if (relay) {
     const transport = nodemailer.createTransport({ host: relay, port: Number(process.env.SMTP_RELAY_PORT || 587), secure: process.env.SMTP_RELAY_SECURE === "true", requireTLS: process.env.SMTP_RELAY_REQUIRE_TLS !== "false", auth: process.env.SMTP_RELAY_USER ? { user: process.env.SMTP_RELAY_USER, pass: process.env.SMTP_RELAY_PASSWORD } : undefined, connectionTimeout: 10000, socketTimeout: 20000, greetingTimeout: 10000 });

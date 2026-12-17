@@ -19,7 +19,7 @@ npm run dev
 
 PowerShell: use `Copy-Item .env.example .env.local` instead of `cp`. Setup prompts for an administrator email and a password of at least 12 characters. Password entry in this initial CLI is visible; use a private terminal. `ADMIN_EMAIL` and `ADMIN_PASSWORD` environment variables are also supported for automation. No default administrator credentials are shipped.
 
-Open **http://127.0.0.1:3000**. In a separate terminal:
+Open **http://127.0.0.1:3000** for the public project landing page, then **http://127.0.0.1:3000/app** for the administrator workspace. In a separate terminal:
 
 ```sh
 npm run mail
@@ -40,7 +40,8 @@ The admin webmail currently manages all mailboxes. Separate end-user webmail log
 
 ## Included
 
-- Persian RTL interface, responsive layouts and locally bundled Vazirmatn fonts.
+- Public Persian single-page introduction with interactive product preview, installation commands and FAQ; administrator workspace at `/app`.
+- Responsive light interface, original PostaMail logo, locally bundled Vazirmatn / Space Grotesk / JetBrains Mono fonts, request-driven skeleton loaders and reduced-motion support. See [visual identity](docs/BRAND.md).
 - Domain and subdomain registration, generated 2048-bit RSA DKIM keys and DNS record checks.
 - Mailbox creation, enable/disable, quota checks and password reset.
 - Inbox, Sent, Trash, search, replies, read/unread and inbound attachment download.

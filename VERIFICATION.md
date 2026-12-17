@@ -20,4 +20,11 @@ Also verified on Ubuntu 24.04 with Node.js 22: production build, the core/protoc
 - [Mail-Tester report](https://mail-tester.com/test-7r7qp7z63): SMTP test score 8.9/10; SPF pass, valid DKIM signature, DMARC pass, not blocklisted. The report flags mismatching reverse DNS and a missing SPF record for the HELO hostname. This score is a point-in-time diagnostic, not an Inbox-placement guarantee.
 - Remaining infrastructure work: the host must set PTR for 185.252.84.194 to mail.defenderx.ir. Its current value is host.sindad.net and does not forward-resolve to this server IP. Adding a PTR record inside an ordinary domain's Arvan DNS zone does not change the IP owner's reverse zone.
 
-Gmail/Outlook Inbox placement has not been verified. See README and SECURITY for further operational limitations.
+Gmail was tested against the owner-authorized connected Gmail account on 2026-12-17. The first message was accepted by Gmail, but its actual Gmail label was SPAM. Gmail Authentication-Results showed SPF pass, DKIM pass and DMARC pass, and the receiving hop used TLS 1.3. Authentication does not establish Inbox placement. Outlook testing was canceled by the user. See README and SECURITY for further operational limitations.
+
+## Interface redesign
+
+- Public landing page at `/`, administrator workspace at `/app`, transparent PostaMail logo and locally hosted fonts.
+- Three browser tests passed: interactive landing tabs, FAQ and navigation; real pending-request skeleton; full SMTP/API/webmail journey with HTML isolation.
+- Landing overflow checks passed at 1440, 1024, 768, 390, 360 and 320 pixels. Workspace checks passed at 1440, 1024, 768, 390 and 360 pixels.
+- Desktop landing, login, workspace and mobile screenshots inspected. Motion respects reduced-motion preference. The outbound relay test also verifies the mailbox display name in the signed From header.

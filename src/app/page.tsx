@@ -1,2 +1,2 @@
-import Workspace from "@/components/workspace";
-export default function Page() { return <Workspace />; }
+import Landing from "@/components/landing";
+export default function Page() { return <Landing />; }
