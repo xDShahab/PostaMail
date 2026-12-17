@@ -6,10 +6,10 @@ if (!target || new URL(target).protocol !== "https:")
   throw Error(
     "Set POSTAMAIL_DASHBOARD_URL to your public HTTPS administrator URL, including /app.",
   );
-const base = process.env.PAGES_BASE_PATH || "/PostaMail-Web-App";
+const base = process.env.PAGES_BASE_PATH || "/PostaMail";
 if (!/^\/[A-Za-z0-9._-]+$/.test(base))
   throw Error(
-    "PAGES_BASE_PATH must be a single repository path, like /PostaMail-Web-App.",
+    "PAGES_BASE_PATH must be a single repository path, like /PostaMail.",
   );
 await mkdir("sites/pages/public/brand", { recursive: true });
 await cp(

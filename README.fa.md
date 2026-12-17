@@ -6,7 +6,7 @@
 
 **[English](README.md) · فارسی**
 
-[وب‌سایت عمومی معرفی پروژه](https://xdshahab.github.io/PostaMail-Web-App/) · [پنل نصب مرجع](https://185.252.84.194/app)
+[وب‌سایت عمومی معرفی پروژه](https://xdshahab.github.io/PostaMail/) · [پنل نصب مرجع](https://185.252.84.194/app)
 
 PostaMail یک پروژه متن‌باز برای ساخت و مدیریت سرویس ایمیل روی سرور شخصی است. دامنه‌ها و زیردامنه‌های خود را اضافه کنید، صندوق ایمیل بسازید، پیام‌ها را در وب‌میل بخوانید و از پنل، SMTP امن یا API ایمیل بفرستید.
 
@@ -34,8 +34,8 @@ PostaMail یک پروژه متن‌باز برای ساخت و مدیریت سر
 به **Node.js 24 LTS** و npm نیاز دارید. کد زیر برای اجرای محلی است؛ تنظیمات اینترنتی و سرور عمومی در بخش‌های بعد آمده‌اند.
 
 ```sh
-git clone https://github.com/xDShahab/PostaMail-Web-App.git
-cd PostaMail-Web-App
+git clone https://github.com/xDShahab/PostaMail.git
+cd PostaMail
 npm ci
 cp .env.example .env.local
 npm run setup
@@ -211,7 +211,7 @@ npm run test:e2e
 
 ## انتشار لندینگ روی GitHub Pages
 
-نسخه معرفی پروژه در [GitHub Pages](https://xdshahab.github.io/PostaMail-Web-App/) منتشر می‌شود و دکمه ورود آن به پنل سرور اشاره می‌کند. GitHub Pages فقط فایل‌های استاتیک لندینگ را میزبانی می‌کند؛ صندوق‌ها، API، SMTP و داده‌های JSON روی سرور شخصی اجرا می‌شوند.
+نسخه معرفی پروژه در [GitHub Pages](https://xdshahab.github.io/PostaMail/) منتشر می‌شود و دکمه ورود آن به پنل سرور اشاره می‌کند. GitHub Pages فقط فایل‌های استاتیک لندینگ را میزبانی می‌کند؛ صندوق‌ها، API، SMTP و داده‌های JSON روی سرور شخصی اجرا می‌شوند.
 
 برای انتشار نسخه خودتان، منبع Pages را روی GitHub Actions قرار دهید، متغیر مخزن `POSTAMAIL_DASHBOARD_URL` را با آدرس HTTPS پنل شامل `/app` بسازید و به main پوش کنید. workflow معرفی پروژه را جداگانه می‌سازد و منتشر می‌کند. [راهنمای کامل Pages](docs/PAGES.md) شامل خروجی محلی هم هست.
 
@@ -236,6 +236,6 @@ npm run test:e2e
 
 مجوز پروژه **AGPL-3.0-only** است؛ [متن مجوز](LICENSE) را بخوانید. وابستگی‌های دیگر مجوزهای خودشان را دارند. سرویس ابری اجباری یا تله‌متری خروجی وجود ندارد و Relay اختیاری تحت کنترل مالک نصب است.
 
-برای گزارش مشکل یا پیشنهاد قابلیت، در [Issues](https://github.com/xDShahab/PostaMail-Web-App/issues) موضوع باز کنید و برای مشارکت Pull Request بفرستید. تغییرات رابط باید فارسی، راست‌به‌چپ، صفحه‌کلید، موبایل و کاهش حرکت را پشتیبانی کنند. هیچ رمز، توکن، کلید خصوصی یا داده ایمیل واقعی را داخل issue، تست یا تصویر عمومی نگذارید.
+برای گزارش مشکل یا پیشنهاد قابلیت، در [Issues](https://github.com/xDShahab/PostaMail/issues) موضوع باز کنید و برای مشارکت Pull Request بفرستید. تغییرات رابط باید فارسی، راست‌به‌چپ، صفحه‌کلید، موبایل و کاهش حرکت را پشتیبانی کنند. هیچ رمز، توکن، کلید خصوصی یا داده ایمیل واقعی را داخل issue، تست یا تصویر عمومی نگذارید.
 
 </div>

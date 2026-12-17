@@ -35,5 +35,5 @@ Gmail was tested against the owner-authorized connected Gmail account on 2026-12
 
 - Every administrator section includes a keyboard-accessible expandable guide with three steps, examples and relevant limitations. The browser journey opens and verifies all seven guides before testing domain/mailbox creation, SMTP and API.
 - Persian documentation is provided in README.fa.md and linked from the English README.
-- A separate static Next.js export reuses the landing component at sites/pages. Local browser verification served it under /PostaMail-Web-App/: interactive domain preview, logo and all loaded assets passed; the administrator link resolves to the production HTTPS /app URL and the 360px layout has no document overflow.
+- A separate static Next.js export reuses the landing component at sites/pages. Local browser verification served it under /PostaMail/ after the repository rename: interactive domain preview, logo and all loaded assets passed; the administrator link resolves to the production HTTPS /app URL and the 360px layout has no document overflow.
 - GitHub Pages is configured for Actions deployment. The dashboard URL is a public repository variable; server secrets and runtime JSON are not exported.

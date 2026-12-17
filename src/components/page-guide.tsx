@@ -192,7 +192,7 @@ export default function PageGuide({ page }: { page: GuidePage }) {
           <p>{guide.note}</p>
         </div>
         <a
-          href="https://github.com/xDShahab/PostaMail-Web-App/blob/main/README.fa.md"
+          href="https://github.com/xDShahab/PostaMail/blob/main/README.fa.md"
           target="_blank"
           rel="noopener noreferrer"
         >

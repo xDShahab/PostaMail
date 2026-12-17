@@ -41,10 +41,10 @@ function Github({ size = 20 }: { size?: number }) {
     </svg>
   );
 }
-const repo = "https://github.com/xDShahab/PostaMail-Web-App";
+const repo = "https://github.com/xDShahab/PostaMail";
 const dashboardUrl = process.env.NEXT_PUBLIC_DASHBOARD_URL || "/app";
 const installation =
-  "git clone https://github.com/xDShahab/PostaMail-Web-App.git\ncd PostaMail-Web-App\nnpm ci\ncp .env.example .env.local\nnpm run setup\nnpm run dev\n# در ترمینال دوم\nnpm run mail";
+  "git clone https://github.com/xDShahab/PostaMail.git\ncd PostaMail\nnpm ci\ncp .env.example .env.local\nnpm run setup\nnpm run dev\n# در ترمینال دوم\nnpm run mail";
 const apiExample = `POST /api/v1/messages\nAuthorization: Bearer YOUR_API_KEY\nIdempotency-Key: login-482193\n\n{\n  "from": "hello@your-domain.com",\n  "to": ["user@example.com"],\n  "subject": "Your login code",\n  "text": "Your code is 482193",\n  "expiresInMinutes": 5\n}`;
 const features = [
   {

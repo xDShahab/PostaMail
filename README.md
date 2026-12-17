@@ -2,7 +2,7 @@
 
 **English · [فارسی](README.fa.md)**
 
-[Public project introduction](https://xdshahab.github.io/PostaMail-Web-App/) · [Administrator workspace on the reference server](https://185.252.84.194/app)
+[Public project introduction](https://xdshahab.github.io/PostaMail/) · [Administrator workspace on the reference server](https://185.252.84.194/app)
 
 An open-source, self-hosted mail workspace built with Next.js, React and TypeScript. **All durable application and mail data is stored in JSON**: domains, mailbox password hashes, sessions, API keys, messages, base64 attachments, delivery jobs and audit events. There is no SQL database, Redis, Stalwart, Postfix or hosted control plane.
 
@@ -13,8 +13,8 @@ An open-source, self-hosted mail workspace built with Next.js, React and TypeScr
 Requires Node.js 24 LTS (or a compatible newer Node release) and npm.
 
 ```sh
-git clone https://github.com/xDShahab/PostaMail-Web-App.git
-cd PostaMail-Web-App
+git clone https://github.com/xDShahab/PostaMail.git
+cd PostaMail
 npm ci
 cp .env.example .env.local
 npm run setup
