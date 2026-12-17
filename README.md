@@ -1,5 +1,9 @@
 # PostaMail
 
+**English · [فارسی](README.fa.md)**
+
+[Public project introduction](https://xdshahab.github.io/PostaMail-Web-App/) · [Administrator workspace on the reference server](https://185.252.84.194/app)
+
 An open-source, self-hosted mail workspace built with Next.js, React and TypeScript. **All durable application and mail data is stored in JSON**: domains, mailbox password hashes, sessions, API keys, messages, base64 attachments, delivery jobs and audit events. There is no SQL database, Redis, Stalwart, Postfix or hosted control plane.
 
 > **Development preview, not a production-ready public mail server.** Local SMTP, webmail and API delivery work and are covered by protocol and browser tests. Advanced spam filtering and further operational hardening remain in progress. Internet delivery also depends on the hosting network, PTR and sender reputation. See [SECURITY.md](SECURITY.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -102,6 +106,10 @@ npm run test:e2e
 ```
 
 Browser tests launch an isolated application, SMTP service and temporary JSON database; they do not modify local preview accounts. They use installed Chrome by default. Set `PLAYWRIGHT_CHANNEL=msedge` to use Edge, or install a compatible browser. Screenshots are written to `artifacts/`. Test credentials are synthetic fixtures only.
+
+## Static project website
+
+The public landing can be exported independently to GitHub Pages. The complete webmail, SMTP and JSON backend continue running on your own server. See [Pages deployment](docs/PAGES.md) for the workflow and public dashboard URL variable.
 
 ## License and contributions
 

@@ -9,7 +9,7 @@ export default function WorkspaceSkeleton() {
     >
       <aside className="skeleton-sidebar">
         <div className="skeleton-brand">
-          <BrandMark />
+          <BrandMark priority />
           <span className="skeleton-line wide" />
         </div>
         <div className="skeleton-line tall" />

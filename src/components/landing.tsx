@@ -42,6 +42,7 @@ function Github({ size = 20 }: { size?: number }) {
   );
 }
 const repo = "https://github.com/xDShahab/PostaMail-Web-App";
+const dashboardUrl = process.env.NEXT_PUBLIC_DASHBOARD_URL || "/app";
 const installation =
   "git clone https://github.com/xDShahab/PostaMail-Web-App.git\ncd PostaMail-Web-App\nnpm ci\ncp .env.example .env.local\nnpm run setup\nnpm run dev\n# در ترمینال دوم\nnpm run mail";
 const apiExample = `POST /api/v1/messages\nAuthorization: Bearer YOUR_API_KEY\nIdempotency-Key: login-482193\n\n{\n  "from": "hello@your-domain.com",\n  "to": ["user@example.com"],\n  "subject": "Your login code",\n  "text": "Your code is 482193",\n  "expiresInMinutes": 5\n}`;
@@ -331,7 +332,7 @@ export default function Landing() {
             >
               <Github size={20} />
             </a>
-            <Link href="/app" className="nav-login">
+            <Link href={dashboardUrl} className="nav-login">
               ورود به پنل <ArrowUpLeft size={16} />
             </Link>
             <button
@@ -373,7 +374,7 @@ export default function Landing() {
               با PostaMail، دریافت و ارسال ایمیل را روی سرور خودتان مدیریت کنید.
             </p>
             <div className="hero-actions">
-              <Link href="/app" className="landing-button primary">
+              <Link href={dashboardUrl} className="landing-button primary">
                 ورود به فضای ایمیل <ArrowLeft size={18} />
               </Link>
               <a href="#install" className="landing-button secondary">
@@ -604,7 +605,7 @@ export default function Landing() {
                 </li>
               ))}
             </ul>
-            <Link href="/app" className="landing-button primary">
+            <Link href={dashboardUrl} className="landing-button primary">
               ساخت کلید در پنل <KeyRound size={17} />
             </Link>
           </div>
@@ -749,7 +750,7 @@ export default function Landing() {
           <h2>به فضای خودتان خوش آمدید.</h2>
           <p>اولین دامنه را متصل کنید و اولین ارتباط را بسازید.</p>
           <div className="hero-actions">
-            <Link href="/app" className="landing-button primary">
+            <Link href={dashboardUrl} className="landing-button primary">
               باز کردن پنل <ArrowLeft size={18} />
             </Link>
             <a

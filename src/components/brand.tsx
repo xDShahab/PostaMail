@@ -9,7 +9,7 @@ export function BrandMark({
 }) {
   return (
     <Image
-      src="/brand/postamail-mark.png"
+      src={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/brand/postamail-mark.png`}
       alt=""
       width={size}
       height={size}

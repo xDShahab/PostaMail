@@ -10,3 +10,7 @@ playwright-report/
 .ops/
 artifacts/
 next-env.d.ts
+sites/pages/.next/
+sites/pages/out/
+sites/pages/public/
+sites/pages/next-env.d.ts

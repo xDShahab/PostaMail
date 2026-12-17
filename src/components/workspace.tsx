@@ -44,6 +44,7 @@ import {
 import EmailBody from "./email-body";
 import Brand, { BrandMark } from "./brand";
 import WorkspaceSkeleton from "./workspace-skeleton";
+import PageGuide from "./page-guide";
 import ConnectionDiagnostics from "./connection-diagnostics";
 import type { Domain, Mailbox, Message, Job, Database } from "@/lib/types";
 type State = {
@@ -614,6 +615,7 @@ export default function Workspace() {
               composeButton()
             )}
           </div>
+          <PageGuide page={page} />
           {error && (
             <div className="alert error" role="alert">
               <AlertCircle size={18} />
@@ -669,7 +671,7 @@ export default function Workspace() {
                       دامنه
                     </span>
                     <span className="orbit-center">
-                      <BrandMark size={64} />
+                      <BrandMark size={64} priority />
                     </span>
                     <span className="orbit-node node-inbox">
                       <Inbox />
@@ -1610,6 +1612,11 @@ export default function Workspace() {
             )}
             {modal === "mailbox" && (
               <>
+                <p className="form-guidance">
+                  برای ساخت info@example.com، دامنه example.com و بخش اول info
+                  را انتخاب کنید. نام نمایشی در ایمیل خروجی دیده می‌شود؛ رمز
+                  صندوق برای SMTP است.
+                </p>
                 <label>
                   دامنه
                   <select name="domainId" required>
@@ -1672,6 +1679,10 @@ export default function Workspace() {
             )}
             {modal === "compose" && (
               <>
+                <p className="form-guidance">
+                  پیام از صندوق انتخاب‌شده ارسال و ابتدا وارد صف می‌شود. نتیجه
+                  پردازش را بعد از ثبت، در «گزارش ارسال» دنبال کنید.
+                </p>
                 <label>
                   از صندوق
                   <select
